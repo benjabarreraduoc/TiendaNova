@@ -5,12 +5,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.gson.JsonObject
 import com.miapp.TiendaNova.R
 import com.miapp.TiendaNova.databinding.FragmentProductListBinding
+import com.miapp.tiendanova.data.Prefs
+import com.miapp.tiendanova.data.UserRepository
+import kotlinx.coroutines.launch
 
 class ProductListFragment : Fragment() {
     private var _binding: FragmentProductListBinding? = null
@@ -20,6 +25,7 @@ class ProductListFragment : Fragment() {
     private val adapter = ProductAdapter { obj -> openDetail(obj) }
     private var allProducts: List<JsonObject> = emptyList()
     private var currentQuery: String = ""
+    private val userRepository = UserRepository()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -41,17 +47,36 @@ class ProductListFragment : Fragment() {
         })
 
         observeViewModel()
+        
+        updateFabVisibility()
 
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(requireContext(), AddProductActivity::class.java))
         }
 
+        lifecycleScope.launch {
+            userRepository.getUserProfile()
+                .onSuccess { 
+                    updateFabVisibility()
+                }
+                // Omitimos error toast para no molestar al usuario si falla silenciosamente
+        }
+
         viewModel.loadProducts()
+    }
+    
+    private fun updateFabVisibility() {
+        val role = Prefs.getUserRole()
+        if (role.equals("admin", ignoreCase = true)) {
+            binding.fabAdd.visibility = View.VISIBLE
+        } else {
+            binding.fabAdd.visibility = View.GONE
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.loadProducts()
+        // No recargar productos aquí para evitar llamadas excesivas (Error 429)
     }
 
     private fun observeViewModel() {

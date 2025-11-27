@@ -19,3 +19,26 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Retrofit & Gson
+-keepattributes Signature
+-keepattributes Exceptions
+-keepattributes *Annotation*
+
+-keep class retrofit2.** { *; }
+-keepclasseswithmembers class * {
+    @retrofit2.http.* <methods>;
+}
+
+-keep class com.google.gson.** { *; }
+
+# Keep network models and API interfaces
+-keep class com.miapp.tiendanova.network.** { *; }
+-keep class com.miapp.tiendanova.data.** { *; }
+
+# OkHttp
+-keepattributes EnclosingMethod
+-keepattributes InnerClasses
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn javax.annotation.**

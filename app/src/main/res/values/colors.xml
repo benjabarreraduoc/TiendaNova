@@ -13,4 +13,6 @@
     <color name="dark_gray_light">#424242</color>
     <!-- Gris ligeramente más oscuro para el borde de las cajas -->
     <color name="dark_gray_stroke">#2F2F2F</color>
+    <!-- Color gris claro para textos secundarios -->
+    <color name="light_gray">#CCCCCC</color>
 </resources>

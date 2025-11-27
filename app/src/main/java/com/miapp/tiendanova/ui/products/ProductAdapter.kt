@@ -69,8 +69,9 @@ class ProductViewHolder(private val binding: ItemProductBinding) : RecyclerView.
     }
 
     private fun extractImageUrl(obj: JsonObject): String? {
-        // 1) Preferir arreglo images[]
-        obj.get("images")?.let { el ->
+        // 1) Preferir arreglo images[] o image[]
+        val arrCandidate = obj.get("images") ?: obj.get("image")
+        arrCandidate?.let { el ->
             if (el.isJsonArray) {
                 val arr = el.asJsonArray
                 // admitir strings o objetos con campo url/src
@@ -81,7 +82,7 @@ class ProductViewHolder(private val binding: ItemProductBinding) : RecyclerView.
                         if (s.isNotBlank()) return s
                     } else if (first.isJsonObject) {
                         val fo = first.asJsonObject
-                        listOf("url", "src", "image", "image_url", "imageUrl").forEach { k ->
+                        listOf("url", "src", "image", "image_url", "imageUrl", "path").forEach { k ->
                             fo.get(k).asStringOrNull()?.let { v -> if (v.isNotBlank()) return v }
                         }
                     }

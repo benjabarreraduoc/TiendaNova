@@ -5,20 +5,28 @@
         android:name="com.miapp.tiendanova.App"
         android:label="TiendaNova"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TiendaNova">
+        android:theme="@style/Theme.TiendaNova.NoActionBar">
 
         <activity android:name="com.miapp.tiendanova.ui.login.LoginActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.TiendaNova.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
+        
+        <activity android:name="com.miapp.tiendanova.ui.login.RegisterActivity"
+            android:exported="false"
+            android:label="Crear cuenta" />
 
         <activity android:name="com.miapp.tiendanova.ui.products.AddProductActivity"
             android:exported="false"
             android:label="Agregar Producto" />
+
+        <activity android:name="com.miapp.tiendanova.ui.admin.AddUserActivity"
+            android:exported="false"
+            android:label="Crear Usuario" />
 
         <activity android:name="com.miapp.tiendanova.ui.main.MainActivity"
             android:exported="false"

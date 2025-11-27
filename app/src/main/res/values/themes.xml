@@ -25,6 +25,11 @@
         <item name="actionBarStyle">@style/TiendaNova.ActionBar</item>
     </style>
 
+    <style name="Theme.TiendaNova.NoActionBar" parent="Theme.TiendaNova">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
     <!-- ActionBar con título personalizado y fondo celeste -->
     <style name="TiendaNova.ActionBar" parent="@style/Widget.AppCompat.ActionBar">
         <item name="titleTextStyle">@style/TiendaNova.ActionBar.TitleText</item>

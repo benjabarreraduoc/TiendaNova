@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.miapp.tiendanova.data.AuthRepository
+import com.miapp.tiendanova.data.Prefs
 import com.miapp.TiendaNova.databinding.ActivityLoginBinding
 import com.miapp.tiendanova.ui.main.MainActivity
 import kotlinx.coroutines.launch
@@ -15,6 +16,14 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Inicializar y comprobar sesión persistida antes de inflar UI
+        Prefs.init(applicationContext)
+        val existingToken = Prefs.getToken()
+        if (!existingToken.isNullOrBlank()) {
+            goToMain()
+            return
+        }
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -27,6 +36,10 @@ class LoginActivity : AppCompatActivity() {
             }
             doLogin(email, password)
         }
+
+        binding.btnRegister.setOnClickListener {
+            startActivity(Intent(this, RegisterActivity::class.java))
+        }
     }
 
     private fun doLogin(email: String, password: String) {
@@ -36,7 +49,7 @@ class LoginActivity : AppCompatActivity() {
             val result = repo.login(email, password)
             setLoading(false)
             result.onSuccess {
-                goToProducts()
+                goToMain()
             }.onFailure {
                 showError(it.message ?: "Error de login")
             }
@@ -46,6 +59,7 @@ class LoginActivity : AppCompatActivity() {
     private fun setLoading(loading: Boolean) {
         binding.progress.visibility = if (loading) android.view.View.VISIBLE else android.view.View.GONE
         binding.btnLogin.isEnabled = !loading
+        binding.btnRegister.isEnabled = !loading
     }
 
     private fun showError(msg: String) {
@@ -53,8 +67,11 @@ class LoginActivity : AppCompatActivity() {
         binding.errorText.visibility = android.view.View.VISIBLE
     }
 
-    private fun goToProducts() {
-        startActivity(Intent(this, MainActivity::class.java))
+    private fun goToMain() {
+        val intent = Intent(this, MainActivity::class.java)
+        // Pasamos el rol por si la actividad principal necesita decidir qué mostrar
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
         finish()
     }
 }
